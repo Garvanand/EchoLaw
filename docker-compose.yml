@@ -1,0 +1,28 @@
+version: '3.8'
+
+services:
+  echolaw_api:
+    build: .
+    ports:
+      - "8026:8026"
+    environment:
+      - ENV=production
+      - AGENTOS_SERVICE_TOKEN=${AGENTOS_SERVICE_TOKEN}
+      - DATA_GOV_IN_API_KEY=${DATA_GOV_IN_API_KEY}
+      - TWOCAPTCHA_API_KEY=${TWOCAPTCHA_API_KEY}
+      - WHATSAPP_PHONE_NUMBER_ID=${WHATSAPP_PHONE_NUMBER_ID}
+      - WHATSAPP_ACCESS_TOKEN=${WHATSAPP_ACCESS_TOKEN}
+    volumes:
+      - .:/app
+    command: uvicorn server.main:app --host 0.0.0.0 --port 8026
+
+  echolaw_ingestion_worker:
+    build: .
+    environment:
+      - ENV=production
+      - AGENTOS_SERVICE_TOKEN=${AGENTOS_SERVICE_TOKEN}
+      - DATA_GOV_IN_API_KEY=${DATA_GOV_IN_API_KEY}
+      - TWOCAPTCHA_API_KEY=${TWOCAPTCHA_API_KEY}
+    volumes:
+      - .:/app
+    command: celery -A server.tasks worker --loglevel=info -B
